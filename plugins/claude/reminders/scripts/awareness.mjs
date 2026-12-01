@@ -181,11 +181,14 @@ export function usage(p, host, env = process.env, records = tailRecords(transcri
       if (row.type !== 'assistant' || !row.message?.usage) continue;
       if (row.message.model === '<synthetic>') continue;
       model = row.message.model || model;
-      const u = row.message.usage;
+      // Server-side tools (e.g. advisor) re-send the context per iteration and the top-level
+      // usage sums them; occupancy is the last executor iteration only.
+      const iterations = Array.isArray(row.message.usage.iterations) ? row.message.usage.iterations : [];
+      const u = iterations.findLast(it => it?.type === 'message') || row.message.usage;
       const input = number(u.input_tokens);
       const cached = number(u.cache_read_input_tokens);
       const created = number(u.cache_creation_input_tokens);
-      const output = number(u.output_tokens);
+      const output = number(row.message.usage.output_tokens);
       result = {
         input: input === undefined || cached === undefined || created === undefined
           ? undefined : input + cached + created,

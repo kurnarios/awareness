@@ -113,6 +113,15 @@ test('Claude latest response usage counts cache writes and reads once, never sum
   assert.deepEqual(usage(p, 'claude', env), { used: 610, input: 610, output: 20, cached: 500, capacity: 200000, model: 'test-model' });
   assert.equal(usage({ ...p, agent_id: 'child' }, 'claude', env).used, undefined);
 });
+test('Claude advisor iterations do not double context occupancy', t => {
+  const { p, env } = fixture(t);
+  const iteration = (type, input, cached, created) => ({ type, input_tokens: input, cache_read_input_tokens: cached, cache_creation_input_tokens: created, output_tokens: 1 });
+  fs.writeFileSync(p.transcript_path, JSON.stringify({ type: 'assistant', message: { model: 'test-model', usage: {
+    input_tokens: 4, output_tokens: 30, cache_read_input_tokens: 1000, cache_creation_input_tokens: 20,
+    iterations: [iteration('message', 2, 490, 10), iteration('advisor_message', 500, 0, 0), iteration('message', 2, 510, 10)],
+  } } }) + '\n');
+  assert.deepEqual(usage(p, 'claude', env), { used: 522, input: 522, output: 30, cached: 510, capacity: 200000, model: 'test-model' });
+});
 test('bounded transcript tail survives huge records, truncation, and missing files', t => {
   const { p, env } = fixture(t);
   fs.writeFileSync(p.transcript_path, JSON.stringify({ data: 'x'.repeat(2 * 1024 * 1024) }) + '\n' + JSON.stringify({ type: 'assistant', message: { usage: { input_tokens: 3, output_tokens: 4, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } } }) + '\n');
