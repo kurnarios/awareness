@@ -1,6 +1,6 @@
 {
   "watchdog": {
     "timeoutMs": 3300000,
-    "message": "Did you complete the current task? Are you waiting for user input or approval? Did you stop for an intentional reason? If any answer is yes, preserve that state. Otherwise, continue only work already authorized by the existing instructions. If awaiting a background callback, check its status once; this reminder does not mean it completed."
+    "message": "If already-authorized work was left unfinished, continue it. If background work is pending, check it once; this check does not mean it finished. Otherwise (task done, waiting on the user, or paused on purpose) change nothing and reply in one short line."
   }
 }

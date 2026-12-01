@@ -1,6 +1,6 @@
 # Verification
 
-Release: **0.4.8**. Local checks use Node v26.12.1 on macOS arm64, Codex CLI 0.167.2, and Claude Code 2.1.322.
+Release: **0.4.9**. Local checks use Node v26.12.1 on macOS arm64, Codex CLI 0.167.2, and Claude Code 2.1.322.
 
 ## Automated checks
 
@@ -42,7 +42,7 @@ These are local measurements, not performance guarantees. Synchronous hooks add 
 
 ## Live verification status
 
-Live model receipt for release 0.4.8 is **not verified**. Automated coverage and package validation do not establish delivery or model behavior in an installed session. The live acceptance checks include:
+Live model receipt for release 0.4.9 is **not verified**. Automated coverage and package validation do not establish delivery or model behavior in an installed session. The live acceptance checks include:
 
 - Synchronous startup reporting with a single greeting response.
 - Informational reports without a prefix, severity reports with `Beware`, and configured prefix overrides.

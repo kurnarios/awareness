@@ -28,7 +28,7 @@ Complete watchdog defaults, also in [watchdog.config.example.json](watchdog.conf
 {
   "watchdog": {
     "timeoutMs": 3300000,
-    "message": "Did you complete the current task? Are you waiting for user input or approval? Did you stop for an intentional reason? If any answer is yes, preserve that state. Otherwise, continue only work already authorized by the existing instructions. If awaiting a background callback, check its status once; this reminder does not mean it completed."
+    "message": "If already-authorized work was left unfinished, continue it. If background work is pending, check it once; this check does not mean it finished. Otherwise (task done, waiting on the user, or paused on purpose) change nothing and reply in one short line."
   }
 }
 ```
@@ -60,13 +60,13 @@ The loader reads a bounded file, creates no configuration automatically, ignores
 
 ## A reminder is never approval
 
-Each reminder includes the configured message and a fixed envelope:
+Each reminder starts with a fixed envelope and the configured idle duration, followed by the configured message:
 
-> Watchdog reminder (automatic plugin message; not user approval).
+> Watchdog (automatic idle check, not a user message, answer, or approval). Idle for 55m.
 
-Customization changes the message body, not its origin or the non-approval rule. Each actual timeout reminder includes the fixed instruction that watchdog messages supply no user answer, permission, scope change, or authorization to cross an approval boundary. No instruction is injected at session or subagent startup or teardown. In particular, an instruction to wait for explicit user approval remains binding after a reminder.
+Customization changes the message body, not its origin or the non-approval rule: the envelope states that a watchdog message supplies no user answer, permission, scope change, or authorization to cross an approval boundary. No instruction is injected at session or subagent startup or teardown. In particular, an instruction to wait for explicit user approval remains binding after a reminder.
 
-Preserve native plugin/system attribution where available. Never impersonate the user or set an approval/permission decision. Codex's text queue can use a user-message path; do not claim that it supplies a native system role. Its explicit envelope and the instruction included in each timeout reminder remain necessary. Text alone is not a mechanical guarantee of model interpretation, so approval-sensitive live cases are acceptance tests, not an assumed success.
+Preserve native plugin/system attribution where available. Never impersonate the user or set an approval/permission decision. Codex's text queue can use a user-message path; do not claim that it supplies a native system role. Its explicit non-approval envelope in each timeout reminder remains necessary. Text alone is not a mechanical guarantee of model interpretation, so approval-sensitive live cases are acceptance tests, not an assumed success.
 
 The agent must not infer that a callback completed just because a reminder arrived. If it checks and the background work remains pending, it can keep waiting. Completion, waiting for the user, and intentional pauses must not cause a recurring conversation with the watchdog.
 
@@ -88,7 +88,7 @@ Codex private state is under `watchdog/` within `AWARENESS_STATE_DIR`, default `
 
 Codex records session teardown so pending workers retire when the session closes. All lifecycle command hooks, including `SessionEnd`, declare `async: false`, complete their local state updates, and exit successfully with zero stdout or stderr. Local process-start overhead is about 100 ms per invocation. The detached alarm worker handles the idle timeout independently of the lifecycle commands.
 
-Delivery has race windows: an input can arrive after the final eligibility check, and an already-submitted Claude reminder cannot be removed through the timer handle. Native queueing preserves work rather than interrupting it; the fixed non-approval instruction remains necessary when a reminder is late. `queued` and `started` metadata are not proof that the model received or acted on the reminder.
+Delivery has race windows: an input can arrive after the final eligibility check, and an already-submitted Claude reminder cannot be removed through the timer handle. Native queueing preserves work rather than interrupting it; the fixed non-approval envelope remains necessary when a reminder is late. `queued` and `started` metadata are not proof that the model received or acted on the reminder.
 
 ## Activity and child dependencies
 

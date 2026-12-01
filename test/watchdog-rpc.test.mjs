@@ -62,7 +62,7 @@ test('local socket client performs a validated masked handshake and queue round-
     if (message.method === 'thread/queue/list') return { data: [], nextCursor: null };
     if (message.method === 'thread/queue/add') {
       assert.equal(message.params.threadId, 'child');
-      assert.ok(message.params.input[0].text.includes('not user approval'));
+      assert.ok(message.params.input[0].text.includes('not a user message, answer, or approval'));
       return { queuedSubmission: { id: 'watchdog-item' } };
     }
     if (message.method === 'thread/queue/start') return { turn: { id: 'turn' } };

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { defaults, settings, parseSettings, envelope, reminder, instruction } from '../scripts/watchdog-config.mjs';
+import { defaults, settings, parseSettings, envelope, reminder, isReminder, idle } from '../scripts/watchdog-config.mjs';
 import { loadConfig, handle, deliver, alarm } from '../scripts/watchdog.mjs';
 
 function fixture(t) {
@@ -37,9 +37,12 @@ test('watchdog shares the existing config path, merges timeout/message independe
   assert.deepEqual(example, { watchdog: defaults });
 });
 
-test('custom text cannot remove the automatic non-approval envelope or standing instruction', () => {
-  const text = reminder({ message: 'CUSTOM' });
-  assert.ok(text.startsWith(envelope)); assert.ok(text.includes(instruction)); assert.ok(text.endsWith('CUSTOM'));
+test('custom text cannot remove the automatic non-approval envelope; reminder states the idle duration', () => {
+  const text = reminder({ timeoutMs: 3300000, message: 'CUSTOM' });
+  assert.equal(text, `${envelope} Idle for 55m.\nCUSTOM`);
+  assert.ok(envelope.includes('approval')); assert.ok(isReminder(text));
+  assert.deepEqual([idle(1500), idle(90000), idle(7200000), idle(5400000), idle(undefined)], ['2s', '2m', '2h', '90m', '55m']);
+  assert.ok(reminder(defaults).split(/\s+/).length < 80);
 });
 
 test('Codex arms only after a stop, deduplicates stops, invalidates on real activity, and isolates children', t => {
@@ -89,7 +92,7 @@ test('watchdog startup and teardown emit no context on either host; only timed r
       assert.equal(result.stderr, '');
     }
   }
-  assert.ok(reminder(defaults).includes(instruction));
+  assert.ok(reminder(defaults).startsWith(envelope));
 });
 
 test('Codex SessionEnd exits 0 with zero output and retires main and child alarms', async t => {
